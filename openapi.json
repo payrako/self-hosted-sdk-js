@@ -1,0 +1,3469 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Payrako Sandbox",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/operations": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "provider",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "EUR",
+                              "USD",
+                              "JPY",
+                              "KWD",
+                              "XOF",
+                              "GBP",
+                              "CAD"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "requires_action",
+                              "approval",
+                              "queued",
+                              "processing",
+                              "unknown",
+                              "authorized",
+                              "captured",
+                              "canceled",
+                              "expired",
+                              "succeeded",
+                              "failed",
+                              "returned"
+                            ]
+                          },
+                          "parent": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "routing": {
+                            "type": "object",
+                            "properties": {
+                              "strategy": {
+                                "type": "string"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "order": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "atlas",
+                                    "boreal"
+                                  ]
+                                }
+                              }
+                            },
+                            "required": [
+                              "strategy",
+                              "reason",
+                              "order"
+                            ]
+                          },
+                          "split": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "provider": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "atlas",
+                                  "boreal"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "amount",
+                          "currency",
+                          "state",
+                          "parent",
+                          "version",
+                          "revision",
+                          "createdAt",
+                          "routing",
+                          "provider"
+                        ]
+                      }
+                    },
+                    "next": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "next"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/operations/{id}": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "EUR",
+                        "USD",
+                        "JPY",
+                        "KWD",
+                        "XOF",
+                        "GBP",
+                        "CAD"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "requires_action",
+                        "approval",
+                        "queued",
+                        "processing",
+                        "unknown",
+                        "authorized",
+                        "captured",
+                        "canceled",
+                        "expired",
+                        "succeeded",
+                        "failed",
+                        "returned"
+                      ]
+                    },
+                    "parent": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "routing": {
+                      "type": "object",
+                      "properties": {
+                        "strategy": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "order": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "atlas",
+                              "boreal"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "strategy",
+                        "reason",
+                        "order"
+                      ]
+                    },
+                    "split": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "link": {
+                      "type": "string"
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "refund",
+                              "capture",
+                              "cancel"
+                            ]
+                          },
+                          "remaining": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "remaining"
+                        ]
+                      }
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "payload": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "type": {
+                                "type": "string"
+                              },
+                              "operation": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "state": {
+                                "type": "string"
+                              },
+                              "revision": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "environment": {
+                                "type": "string",
+                                "const": "sandbox"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "operation",
+                              "state",
+                              "revision",
+                              "environment"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "payload",
+                          "status",
+                          "created_at"
+                        ]
+                      }
+                    },
+                    "attempts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "provider": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status",
+                          "provider"
+                        ]
+                      }
+                    },
+                    "reviews": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "reason"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "amount",
+                    "currency",
+                    "state",
+                    "parent",
+                    "version",
+                    "revision",
+                    "createdAt",
+                    "routing",
+                    "actions",
+                    "events",
+                    "attempts",
+                    "reviews"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/operations/{id}/approve": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "policy": {
+                      "type": "object",
+                      "properties": {
+                        "schema": {
+                          "type": "number",
+                          "const": 1
+                        },
+                        "strategy": {
+                          "type": "string",
+                          "enum": [
+                            "priority",
+                            "weighted",
+                            "cost",
+                            "success",
+                            "latency"
+                          ]
+                        },
+                        "order": {
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "atlas",
+                              "boreal"
+                            ]
+                          }
+                        },
+                        "atlasWeight": {
+                          "default": 50,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "fallback": {
+                          "type": "boolean"
+                        },
+                        "overrides": {
+                          "default": [],
+                          "maxItems": 7,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "currency": {
+                                "type": "string",
+                                "enum": [
+                                  "EUR",
+                                  "USD",
+                                  "JPY",
+                                  "KWD",
+                                  "XOF",
+                                  "GBP",
+                                  "CAD"
+                                ]
+                              },
+                              "first": {
+                                "type": "string",
+                                "enum": [
+                                  "atlas",
+                                  "boreal"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "currency",
+                              "first"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "schema",
+                        "strategy",
+                        "order",
+                        "fallback"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "history": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "policy": {
+                            "type": "object",
+                            "properties": {
+                              "schema": {
+                                "type": "number",
+                                "const": 1
+                              },
+                              "strategy": {
+                                "type": "string",
+                                "enum": [
+                                  "priority",
+                                  "weighted",
+                                  "cost",
+                                  "success",
+                                  "latency"
+                                ]
+                              },
+                              "order": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "enum": [
+                                    "atlas",
+                                    "boreal"
+                                  ]
+                                }
+                              },
+                              "atlasWeight": {
+                                "default": 50,
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              },
+                              "fallback": {
+                                "type": "boolean"
+                              },
+                              "overrides": {
+                                "default": [],
+                                "maxItems": 7,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "currency": {
+                                      "type": "string",
+                                      "enum": [
+                                        "EUR",
+                                        "USD",
+                                        "JPY",
+                                        "KWD",
+                                        "XOF",
+                                        "GBP",
+                                        "CAD"
+                                      ]
+                                    },
+                                    "first": {
+                                      "type": "string",
+                                      "enum": [
+                                        "atlas",
+                                        "boreal"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "currency",
+                                    "first"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "schema",
+                              "strategy",
+                              "order",
+                              "fallback"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "policy"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "policy",
+                    "history"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expected": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "policy": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "schema": {
+                            "type": "number",
+                            "const": 1
+                          },
+                          "strategy": {
+                            "type": "string",
+                            "enum": [
+                              "priority",
+                              "weighted",
+                              "cost",
+                              "success",
+                              "latency"
+                            ]
+                          },
+                          "order": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "atlas",
+                                "boreal"
+                              ]
+                            }
+                          },
+                          "atlasWeight": {
+                            "default": 50,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "fallback": {
+                            "type": "boolean"
+                          },
+                          "overrides": {
+                            "default": [],
+                            "maxItems": 7,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "currency": {
+                                  "type": "string",
+                                  "enum": [
+                                    "EUR",
+                                    "USD",
+                                    "JPY",
+                                    "KWD",
+                                    "XOF",
+                                    "GBP",
+                                    "CAD"
+                                  ]
+                                },
+                                "first": {
+                                  "type": "string",
+                                  "enum": [
+                                    "atlas",
+                                    "boreal"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "currency",
+                                "first"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "schema",
+                          "strategy",
+                          "order",
+                          "fallback"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "expected",
+                  "policy"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/simulate": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "policy": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "schema": {
+                            "type": "number",
+                            "const": 1
+                          },
+                          "strategy": {
+                            "type": "string",
+                            "enum": [
+                              "priority",
+                              "weighted",
+                              "cost",
+                              "success",
+                              "latency"
+                            ]
+                          },
+                          "order": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "atlas",
+                                "boreal"
+                              ]
+                            }
+                          },
+                          "atlasWeight": {
+                            "default": 50,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "fallback": {
+                            "type": "boolean"
+                          },
+                          "overrides": {
+                            "default": [],
+                            "maxItems": 7,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "currency": {
+                                  "type": "string",
+                                  "enum": [
+                                    "EUR",
+                                    "USD",
+                                    "JPY",
+                                    "KWD",
+                                    "XOF",
+                                    "GBP",
+                                    "CAD"
+                                  ]
+                                },
+                                "first": {
+                                  "type": "string",
+                                  "enum": [
+                                    "atlas",
+                                    "boreal"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "currency",
+                                "first"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "schema",
+                          "strategy",
+                          "order",
+                          "fallback"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "request": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 999999999999
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "EUR",
+                              "USD",
+                              "JPY",
+                              "KWD",
+                              "XOF",
+                              "GBP",
+                              "CAD"
+                            ]
+                          },
+                          "scenario": {
+                            "default": "normal",
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "unavailable",
+                              "decline",
+                              "timeout",
+                              "action"
+                            ]
+                          },
+                          "boundTo": {
+                            "type": "string",
+                            "enum": [
+                              "atlas",
+                              "boreal"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "payment"
+                          },
+                          "capture": {
+                            "default": "auto",
+                            "type": "string",
+                            "enum": [
+                              "auto",
+                              "manual"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 999999999999
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "EUR",
+                              "USD",
+                              "JPY",
+                              "KWD",
+                              "XOF",
+                              "GBP",
+                              "CAD"
+                            ]
+                          },
+                          "scenario": {
+                            "default": "normal",
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "unavailable",
+                              "decline",
+                              "timeout",
+                              "action"
+                            ]
+                          },
+                          "boundTo": {
+                            "type": "string",
+                            "enum": [
+                              "atlas",
+                              "boreal"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "split"
+                          },
+                          "beneficiaries": {
+                            "minItems": 2,
+                            "maxItems": 20,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+                            }
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency",
+                          "kind",
+                          "beneficiaries"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 999999999999
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "EUR",
+                              "USD",
+                              "JPY",
+                              "KWD",
+                              "XOF",
+                              "GBP",
+                              "CAD"
+                            ]
+                          },
+                          "scenario": {
+                            "default": "normal",
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "unavailable",
+                              "decline",
+                              "timeout",
+                              "action"
+                            ]
+                          },
+                          "boundTo": {
+                            "type": "string",
+                            "enum": [
+                              "atlas",
+                              "boreal"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "transfer"
+                          },
+                          "from": {
+                            "type": "string",
+                            "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+                          },
+                          "to": {
+                            "type": "string",
+                            "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency",
+                          "kind",
+                          "from",
+                          "to"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 999999999999
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "EUR",
+                              "USD",
+                              "JPY",
+                              "KWD",
+                              "XOF",
+                              "GBP",
+                              "CAD"
+                            ]
+                          },
+                          "scenario": {
+                            "default": "normal",
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "unavailable",
+                              "decline",
+                              "timeout",
+                              "action"
+                            ]
+                          },
+                          "boundTo": {
+                            "type": "string",
+                            "enum": [
+                              "atlas",
+                              "boreal"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "payout"
+                          },
+                          "to": {
+                            "type": "string",
+                            "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency",
+                          "kind",
+                          "to"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 999999999999
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "EUR",
+                              "USD",
+                              "JPY",
+                              "KWD",
+                              "XOF",
+                              "GBP",
+                              "CAD"
+                            ]
+                          },
+                          "scenario": {
+                            "default": "normal",
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "unavailable",
+                              "decline",
+                              "timeout",
+                              "action"
+                            ]
+                          },
+                          "boundTo": {
+                            "type": "string",
+                            "enum": [
+                              "atlas",
+                              "boreal"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "recurring"
+                          },
+                          "mandate": {
+                            "type": "string",
+                            "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency",
+                          "kind",
+                          "mandate"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 999999999999
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "EUR",
+                              "USD",
+                              "JPY",
+                              "KWD",
+                              "XOF",
+                              "GBP",
+                              "CAD"
+                            ]
+                          },
+                          "scenario": {
+                            "default": "normal",
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "unavailable",
+                              "decline",
+                              "timeout",
+                              "action"
+                            ]
+                          },
+                          "boundTo": {
+                            "type": "string",
+                            "enum": [
+                              "atlas",
+                              "boreal"
+                            ]
+                          },
+                          "parent": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "capture"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency",
+                          "parent",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 999999999999
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "EUR",
+                              "USD",
+                              "JPY",
+                              "KWD",
+                              "XOF",
+                              "GBP",
+                              "CAD"
+                            ]
+                          },
+                          "scenario": {
+                            "default": "normal",
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "unavailable",
+                              "decline",
+                              "timeout",
+                              "action"
+                            ]
+                          },
+                          "boundTo": {
+                            "type": "string",
+                            "enum": [
+                              "atlas",
+                              "boreal"
+                            ]
+                          },
+                          "parent": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "refund"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency",
+                          "parent",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 999999999999
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "EUR",
+                              "USD",
+                              "JPY",
+                              "KWD",
+                              "XOF",
+                              "GBP",
+                              "CAD"
+                            ]
+                          },
+                          "scenario": {
+                            "default": "normal",
+                            "type": "string",
+                            "enum": [
+                              "normal",
+                              "unavailable",
+                              "decline",
+                              "timeout",
+                              "action"
+                            ]
+                          },
+                          "boundTo": {
+                            "type": "string",
+                            "enum": [
+                              "atlas",
+                              "boreal"
+                            ]
+                          },
+                          "parent": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "const": "cancel"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency",
+                          "parent",
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "policy",
+                  "key",
+                  "request"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schedules": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Schedule"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schedules/{id}": {
+      "patch": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "paused",
+                      "revoked"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{id}/replay": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/accounts": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "atlas",
+                          "boreal"
+                        ]
+                      }
+                    },
+                    "suspended": {
+                      "type": "boolean"
+                    },
+                    "daily_limit": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "enabled",
+                    "suspended",
+                    "daily_limit"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "atlas",
+                      "boreal"
+                    ]
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "provider",
+                  "enabled"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/operations/{id}/cases": {
+      "post": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "return",
+                      "open",
+                      "won",
+                      "lost"
+                    ]
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/activity": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "delivered",
+                "dead"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deliveries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "operation": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "queued",
+                              "delivered",
+                              "dead"
+                            ]
+                          },
+                          "tries": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "created": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "operation",
+                          "type",
+                          "status",
+                          "tries",
+                          "created"
+                        ]
+                      }
+                    },
+                    "reviews": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "operation": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "operation",
+                          "reason",
+                          "created"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "deliveries",
+                    "reviews"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/metrics": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "string"
+                    },
+                    "uncertain": {
+                      "type": "string"
+                    },
+                    "dead": {
+                      "type": "string"
+                    },
+                    "backlog": {
+                      "type": "string"
+                    },
+                    "reviews": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "uncertain",
+                    "dead",
+                    "backlog",
+                    "reviews"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/capabilities": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/analytics": {
+      "get": {
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "currency",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "days": {
+                      "type": "number"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "EUR",
+                        "USD",
+                        "JPY",
+                        "KWD",
+                        "XOF",
+                        "GBP",
+                        "CAD"
+                      ]
+                    },
+                    "series": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "success": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "volume": {
+                            "type": "string"
+                          },
+                          "atlas": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "boreal": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "count",
+                          "success",
+                          "volume",
+                          "atlas",
+                          "boreal"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "days",
+                    "currency",
+                    "series"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/hooks/{tenant}": {
+      "post": {
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenant",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Payrako-Signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Outcome"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checkout/{token}": {
+      "get": {
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "currency": {
+                      "type": "string",
+                      "enum": [
+                        "EUR",
+                        "USD",
+                        "JPY",
+                        "KWD",
+                        "XOF",
+                        "GBP",
+                        "CAD"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "amount",
+                    "currency"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Command": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 999999999999
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "USD",
+                  "JPY",
+                  "KWD",
+                  "XOF",
+                  "GBP",
+                  "CAD"
+                ]
+              },
+              "scenario": {
+                "default": "normal",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "unavailable",
+                  "decline",
+                  "timeout",
+                  "action"
+                ]
+              },
+              "boundTo": {
+                "type": "string",
+                "enum": [
+                  "atlas",
+                  "boreal"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "const": "payment"
+              },
+              "capture": {
+                "default": "auto",
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "manual"
+                ]
+              }
+            },
+            "required": [
+              "amount",
+              "currency",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 999999999999
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "USD",
+                  "JPY",
+                  "KWD",
+                  "XOF",
+                  "GBP",
+                  "CAD"
+                ]
+              },
+              "scenario": {
+                "default": "normal",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "unavailable",
+                  "decline",
+                  "timeout",
+                  "action"
+                ]
+              },
+              "boundTo": {
+                "type": "string",
+                "enum": [
+                  "atlas",
+                  "boreal"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "const": "split"
+              },
+              "beneficiaries": {
+                "minItems": 2,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+                }
+              }
+            },
+            "required": [
+              "amount",
+              "currency",
+              "kind",
+              "beneficiaries"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 999999999999
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "USD",
+                  "JPY",
+                  "KWD",
+                  "XOF",
+                  "GBP",
+                  "CAD"
+                ]
+              },
+              "scenario": {
+                "default": "normal",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "unavailable",
+                  "decline",
+                  "timeout",
+                  "action"
+                ]
+              },
+              "boundTo": {
+                "type": "string",
+                "enum": [
+                  "atlas",
+                  "boreal"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "const": "transfer"
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+              }
+            },
+            "required": [
+              "amount",
+              "currency",
+              "kind",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 999999999999
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "USD",
+                  "JPY",
+                  "KWD",
+                  "XOF",
+                  "GBP",
+                  "CAD"
+                ]
+              },
+              "scenario": {
+                "default": "normal",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "unavailable",
+                  "decline",
+                  "timeout",
+                  "action"
+                ]
+              },
+              "boundTo": {
+                "type": "string",
+                "enum": [
+                  "atlas",
+                  "boreal"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "const": "payout"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+              }
+            },
+            "required": [
+              "amount",
+              "currency",
+              "kind",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 999999999999
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "USD",
+                  "JPY",
+                  "KWD",
+                  "XOF",
+                  "GBP",
+                  "CAD"
+                ]
+              },
+              "scenario": {
+                "default": "normal",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "unavailable",
+                  "decline",
+                  "timeout",
+                  "action"
+                ]
+              },
+              "boundTo": {
+                "type": "string",
+                "enum": [
+                  "atlas",
+                  "boreal"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "const": "recurring"
+              },
+              "mandate": {
+                "type": "string",
+                "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+              }
+            },
+            "required": [
+              "amount",
+              "currency",
+              "kind",
+              "mandate"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 999999999999
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "USD",
+                  "JPY",
+                  "KWD",
+                  "XOF",
+                  "GBP",
+                  "CAD"
+                ]
+              },
+              "scenario": {
+                "default": "normal",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "unavailable",
+                  "decline",
+                  "timeout",
+                  "action"
+                ]
+              },
+              "boundTo": {
+                "type": "string",
+                "enum": [
+                  "atlas",
+                  "boreal"
+                ]
+              },
+              "parent": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "kind": {
+                "type": "string",
+                "const": "capture"
+              }
+            },
+            "required": [
+              "amount",
+              "currency",
+              "parent",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 999999999999
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "USD",
+                  "JPY",
+                  "KWD",
+                  "XOF",
+                  "GBP",
+                  "CAD"
+                ]
+              },
+              "scenario": {
+                "default": "normal",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "unavailable",
+                  "decline",
+                  "timeout",
+                  "action"
+                ]
+              },
+              "boundTo": {
+                "type": "string",
+                "enum": [
+                  "atlas",
+                  "boreal"
+                ]
+              },
+              "parent": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "kind": {
+                "type": "string",
+                "const": "refund"
+              }
+            },
+            "required": [
+              "amount",
+              "currency",
+              "parent",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 999999999999
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "USD",
+                  "JPY",
+                  "KWD",
+                  "XOF",
+                  "GBP",
+                  "CAD"
+                ]
+              },
+              "scenario": {
+                "default": "normal",
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "unavailable",
+                  "decline",
+                  "timeout",
+                  "action"
+                ]
+              },
+              "boundTo": {
+                "type": "string",
+                "enum": [
+                  "atlas",
+                  "boreal"
+                ]
+              },
+              "parent": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "kind": {
+                "type": "string",
+                "const": "cancel"
+              }
+            },
+            "required": [
+              "amount",
+              "currency",
+              "parent",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "Operation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EUR",
+              "USD",
+              "JPY",
+              "KWD",
+              "XOF",
+              "GBP",
+              "CAD"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "requires_action",
+              "approval",
+              "queued",
+              "processing",
+              "unknown",
+              "authorized",
+              "captured",
+              "canceled",
+              "expired",
+              "succeeded",
+              "failed",
+              "returned"
+            ]
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "routing": {
+            "type": "object",
+            "properties": {
+              "strategy": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "order": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "atlas",
+                    "boreal"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "strategy",
+              "reason",
+              "order"
+            ]
+          },
+          "split": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "amount",
+          "currency",
+          "state",
+          "parent",
+          "version",
+          "revision",
+          "createdAt",
+          "routing"
+        ]
+      },
+      "Policy": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "type": "number",
+            "const": 1
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "priority",
+              "weighted",
+              "cost",
+              "success",
+              "latency"
+            ]
+          },
+          "order": {
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "atlas",
+                "boreal"
+              ]
+            }
+          },
+          "atlasWeight": {
+            "default": 50,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "fallback": {
+            "type": "boolean"
+          },
+          "overrides": {
+            "default": [],
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "enum": [
+                    "EUR",
+                    "USD",
+                    "JPY",
+                    "KWD",
+                    "XOF",
+                    "GBP",
+                    "CAD"
+                  ]
+                },
+                "first": {
+                  "type": "string",
+                  "enum": [
+                    "atlas",
+                    "boreal"
+                  ]
+                }
+              },
+              "required": [
+                "currency",
+                "first"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "strategy",
+          "order",
+          "fallback"
+        ],
+        "additionalProperties": false
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "type": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "state": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "environment": {
+            "type": "string",
+            "const": "sandbox"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "operation",
+          "state",
+          "revision",
+          "environment"
+        ],
+        "additionalProperties": false
+      },
+      "Outcome": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "attempt": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "atlas",
+              "boreal"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "succeeded",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "eventId",
+          "attempt",
+          "provider",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "Schedule": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 999999999999
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "EUR",
+              "USD",
+              "JPY",
+              "KWD",
+              "XOF",
+              "GBP",
+              "CAD"
+            ]
+          },
+          "mandate": {
+            "type": "string",
+            "pattern": "^sim_[a-zA-Z0-9_-]{1,48}$"
+          },
+          "first": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "periodDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "mandate",
+          "first",
+          "timezone",
+          "periodDays"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}
